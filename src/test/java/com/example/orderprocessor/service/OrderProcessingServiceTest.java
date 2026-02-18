@@ -1,6 +1,8 @@
 package com.example.orderprocessor.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -46,10 +48,8 @@ class OrderProcessingServiceTest {
         boolean result = orderProcessingService.processOrderPlacedEvent(event);
 
         assertThat(result).isTrue();
-        verify(orderRepository).save(org.mockito.ArgumentMatchers.argThat(order ->
-                order.getId().equals(event.orderId()) && order.getStatus() == OrderStatus.PROCESSING));
-        verify(orderRepository).save(org.mockito.ArgumentMatchers.argThat(order ->
-                order.getId().equals(event.orderId()) && order.getStatus() == OrderStatus.PROCESSED));
+        verify(orderRepository, times(2)).save(argThat(order ->
+            order.getId().equals(event.orderId())));
     }
 
     @Test

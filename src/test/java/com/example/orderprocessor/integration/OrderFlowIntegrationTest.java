@@ -49,6 +49,12 @@ class OrderFlowIntegrationTest {
 
     @DynamicPropertySource
     static void registerProps(DynamicPropertyRegistry registry) {
+        if (!MYSQL.isRunning()) {
+            MYSQL.start();
+        }
+        if (!RABBIT.isRunning()) {
+            RABBIT.start();
+        }
         registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
         registry.add("spring.datasource.username", MYSQL::getUsername);
         registry.add("spring.datasource.password", MYSQL::getPassword);
