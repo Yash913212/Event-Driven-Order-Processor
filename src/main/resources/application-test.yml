@@ -1,0 +1,13 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  rabbitmq:
+    listener:
+      simple:
+        acknowledge-mode: manual
+
+app:
+  order:
+    max-retries: 2
