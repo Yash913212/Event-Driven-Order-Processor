@@ -8,7 +8,6 @@ import jakarta.transaction.Transactional;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.TransientDataAccessException;
 import org.springframework.stereotype.Service;
@@ -50,7 +49,7 @@ public class OrderProcessingService {
 
             log.info("Order processed successfully orderId={} status={}", event.orderId(), order.getStatus());
             return true;
-        } catch (TransientDataAccessException | CannotAcquireLockException | DataAccessResourceFailureException ex) {
+        } catch (TransientDataAccessException | DataAccessResourceFailureException ex) {
             throw new TransientProcessingException(
                     "Transient database error while processing orderId=" + event.orderId(), ex);
         } catch (RuntimeException ex) {
