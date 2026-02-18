@@ -11,6 +11,8 @@ import com.example.orderprocessor.model.OrderPlacedEvent;
 import com.example.orderprocessor.model.OrderStatus;
 import com.example.orderprocessor.repository.OrderRepository;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,12 +46,20 @@ class OrderProcessingServiceTest {
     @Test
     void processOrderPlacedEvent_createsAndProcessesNewOrder() {
         when(orderRepository.findById(event.orderId())).thenReturn(Optional.empty());
+        List<OrderStatus> savedStatuses = new ArrayList<>();
+        when(orderRepository.save(org.mockito.ArgumentMatchers.any(OrderEntity.class)))
+                .thenAnswer(invocation -> {
+                    OrderEntity order = invocation.getArgument(0);
+                    savedStatuses.add(order.getStatus());
+                    return order;
+                });
 
         boolean result = orderProcessingService.processOrderPlacedEvent(event);
 
         assertThat(result).isTrue();
         verify(orderRepository, times(2)).save(argThat(order ->
             order.getId().equals(event.orderId())));
+        assertThat(savedStatuses).containsExactly(OrderStatus.PROCESSING, OrderStatus.PROCESSED);
     }
 
     @Test
